@@ -1,0 +1,62 @@
+# 学习笔记：从零构建大模型
+
+这是我学习《Build a Large Language Model (From Scratch)》配套代码的笔记目录。
+原项目：https://github.com/rasbt/LLMs-from-scratch
+
+笔记都放在 `notes/` 下，不改原项目文件，方便同步作者的更新。
+
+## 学习目标
+
+通过跑代码、改代码，理解 LLM 的底层原理：文本怎么变成数字、注意力怎么算、GPT 怎么搭起来、模型怎么训练和微调。
+
+## 起点
+
+- 看过书的前几章
+- 听过 Q、K、V，知道注意力机制的大意，但不了解细节
+
+## 主线：一条数据流
+
+```
+文本 → 分词(ch02) → 词向量(ch02) → 注意力(ch03) → GPT 模型(ch04) → 训练(ch05) → 微调(ch06/07)
+```
+
+后面每章都直接用前一章写的代码，所以按顺序学，不跳章。
+
+## 学习路线与进度
+
+| 顺序 | Notebook | 重点 | 投入 | 进度 |
+|---|---|---|---|---|
+| 0 | `appendix-A/01_main-chapter-code/code-part1.ipynb` | PyTorch 基础：tensor 形状、矩阵乘法 `@`、`nn.Module`、`nn.Linear`（基础不牢再看） | 1 天 | [ ] |
+| 1 | `ch02/01_main-chapter-code/ch02.ipynb` | BPE 分词、滑动窗口造训练样本、token embedding + 位置 embedding | 快速过 | [ ] |
+| 2 | `ch03/01_main-chapter-code/ch03.ipynb` | **核心**：从简化注意力一步步加到多头注意力 | 最多 | [ ] |
+| 3 | `ch04/01_main-chapter-code/ch04.ipynb` | LayerNorm、GELU、残差连接、Transformer block，拼成完整 GPT 并生成文本 | 多 | [ ] |
+| 4 | `ch05/01_main-chapter-code/ch05.ipynb` | loss 计算、训练循环、temperature / top-k 采样、加载 GPT-2 权重 | 多 | [ ] |
+| 5 | `ch06`、`ch07` | 微调成分类器、指令微调成对话助手 | 按兴趣 | [ ] |
+
+## 第 3 章的四步（重点）
+
+1. **不带权重的简化注意力**：点积算相似度 → softmax → 对词向量加权求和。理解注意力在“做什么”。
+2. **加上可训练的 W_q、W_k、W_v**：Q、K、V 的来历，以及为什么要除以 √d_k。
+3. **因果掩码（causal mask）**：生成时不能偷看后面的词，把未来位置遮掉。
+4. **多头注意力**：把上面这套并行做多份。
+
+学完后用 `ch03/01_main-chapter-code/multihead-attention.ipynb` 复习，它把整条流程浓缩在一个 notebook 里。
+
+## 学习方法
+
+- **每个 cell 都跑，打印 `.shape`。** 大部分难点是看懂 tensor 形状怎么变。比如注意力权重的形状 `[batch, heads, seq_len, seq_len]` 就是“每个词对每个词打分”。
+- **改参数看结果。** 换输入句子、改 `num_heads`、去掉 mask，观察输出变化。
+- **合上 notebook 自己写一遍。** 学完第 3 章，不看书写出 `MultiHeadAttention` 类。
+- **做习题。** 每章的 `exercise-solutions.ipynb` 是答案，先自己做再对照。
+- **对照 `previous_chapters.py` 读。** 第 4 章起会 import 它，里面就是前几章写过的代码。
+- **做实验时复制一份 notebook 再改**（如 `ch03-my.ipynb`），或放进 `notes/`，避免和上游更新冲突。
+
+## 主线之后（进阶 bonus）
+
+- `ch04/03_kv-cache`：KV cache，推理加速的关键
+- `ch04/04_gqa`、`ch04/07_moe`：分组查询注意力、混合专家
+- `ch05/07_gpt_to_llama`、`ch05/11_qwen3`：从 GPT 一步步改成 Llama、Qwen3
+
+## 笔记目录
+
+- [00-环境搭建](00-环境搭建.md)
