@@ -5,6 +5,18 @@
 
 笔记都放在 `notes/` 下，不改原项目文件，方便同步作者的更新。
 
+## 当前进度（下次从这里继续）
+
+- **正在学**：附录 A，A.3、A.4 自动求导
+- **下一步**：在 `code-part1.ipynb` 第 31 个 cell 后手动更新一次参数，回答笔记里的三个问题（见 [A-PyTorch基础](A-PyTorch基础.md) 末尾）
+- **已掌握**：A.2 tensor、点积、矩阵乘法和形状规则 `[m, n] @ [n, p] → [m, p]`
+
+### 学习日志
+
+| 日期 | 内容 |
+|---|---|
+| 2026-12-16 | 开始附录 A。学会点积、矩阵乘法、形状规则；开始学自动求导 |
+
 ## 学习目标
 
 通过跑代码、改代码，理解 LLM 的底层原理：文本怎么变成数字、注意力怎么算、GPT 怎么搭起来、模型怎么训练和微调。
@@ -26,7 +38,7 @@
 
 | 顺序 | Notebook | 重点 | 投入 | 进度 |
 |---|---|---|---|---|
-| 0 | `appendix-A/01_main-chapter-code/code-part1.ipynb` | PyTorch 基础：tensor 形状、矩阵乘法 `@`、`nn.Module`、`nn.Linear`（基础不牢再看） | 1 天 | [ ] |
+| 0 | `appendix-A/01_main-chapter-code/code-part1.ipynb` | PyTorch 基础：tensor 形状、矩阵乘法 `@`、`nn.Module`、`nn.Linear`（基础不牢再看） | 1 天 | 进行中 |
 | 1 | `ch02/01_main-chapter-code/ch02.ipynb` | BPE 分词、滑动窗口造训练样本、token embedding + 位置 embedding | 快速过 | [ ] |
 | 2 | `ch03/01_main-chapter-code/ch03.ipynb` | **核心**：从简化注意力一步步加到多头注意力 | 最多 | [ ] |
 | 3 | `ch04/01_main-chapter-code/ch04.ipynb` | LayerNorm、GELU、残差连接、Transformer block，拼成完整 GPT 并生成文本 | 多 | [ ] |
@@ -60,3 +72,4 @@
 ## 笔记目录
 
 - [00-环境搭建](00-环境搭建.md)
+- [A-PyTorch基础](A-PyTorch基础.md)
