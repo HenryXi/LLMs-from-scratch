@@ -74,4 +74,5 @@
 
 - [00-环境搭建](00-环境搭建.md)
 - [A-PyTorch基础](A-PyTorch基础.md)
+  - [A2-矩阵乘法练习.ipynb](A2-矩阵乘法练习.ipynb)：tensor 形状和矩阵乘法的练习
   - [A4-梯度实验.ipynb](A4-梯度实验.ipynb)：自动求导和手动更新参数的实验
