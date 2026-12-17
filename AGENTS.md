@@ -17,18 +17,20 @@
 
 ## 每次会话开始
 
-1. **同步作者的更新**，不用问我，直接执行：
-   ```bash
-   git fetch upstream
-   git log --oneline HEAD..upstream/main   # 有输出说明作者有新提交
-   git merge --no-edit upstream/main
-   git push
-   ```
-   - 作者没有新提交：不要告诉我，直接进入第 2 步。
-   - 有新提交：合并并推送后，用一两句话告诉我更新了什么，以及会不会影响我正在学或接下来要学的章节。
-   - 合并前 `git status` 里有原项目文件的改动（通常是 Jupyter 改的版本号或输出），先 `git checkout <文件>` 还原，再合并。如果是我自己写的实验内容，先挪到 `notes/` 再还原。
-   - 合并出现冲突，停下来告诉我，不要自己解决。
-2. 读 `notes/README.md` 顶部的“当前进度”，从“下一步”继续。
+读 `notes/README.md` 顶部的“当前进度”，从“下一步”继续。不要自动同步作者的仓库。
+
+## 同步作者的更新（只在我要求时做）
+
+```bash
+git fetch upstream
+git log --oneline HEAD..upstream/main   # 有输出说明作者有新提交
+git merge --no-edit upstream/main
+git push
+```
+
+- 有新提交：合并并推送后，用一两句话告诉我更新了什么，以及会不会影响我正在学或接下来要学的章节。
+- 合并前 `git status` 里有原项目文件的改动（通常是 Jupyter 改的版本号或输出），先 `git checkout <文件>` 还原，再合并。如果是我自己写的实验内容，先挪到 `notes/` 再还原。
+- 合并出现冲突，停下来告诉我，不要自己解决。
 
 ## 每学会一个知识点后，更新笔记
 
