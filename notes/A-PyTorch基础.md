@@ -241,7 +241,21 @@ RuntimeError: element 0 of tensors does not require grad and does not have a gra
 
 看报错的方法：Traceback 相当于 Java 的异常堆栈。先看最后一行的错误信息，再看 `--->` 指向自己代码的那一行，PyTorch 内部的部分一般不用看。
 
+### `with torch.no_grad():` 暂停记录来时路
+
+我的理解：`with torch.no_grad():` 告诉 PyTorch 不要记录这段代码的计算过程。`w -= 0.1 * w.grad` 是我手动调参数，不属于 loss 的定义，后面算梯度时不应该把这一步算进去。
+
+- 作用范围是下面缩进的几行，出了缩进自动恢复记录。
+- 验证：在 `no_grad()` 里算 `b = w * 2`，`b.requires_grad` 是 `False`，`b.grad_fn` 是 `None`。在外面算 `a = w * 2`，`a.requires_grad` 是 `True`，`a.grad_fn` 是 `MulBackward0`。
+- 不加 `no_grad()` 直接写 `w -= 0.1 * w.grad` 会报错：
+  ```
+  RuntimeError: a leaf Variable that requires grad is being used in an in-place operation.
+  ```
+  原因是记录还开着，又直接改了被记录的参数 w，计算图就对不上了。
+- **我一开始理解错的地方**：以为 `no_grad()` 是在声明“这是按梯度的正确改法，不是瞎改”。其实 PyTorch 不检查改得对不对，在 `no_grad()` 里写 `w -= 2` 直接从 5 跳到 3 也不报错。按梯度走一步是梯度下降的规则，是我们自己选的，不是 PyTorch 强制的。
+- 后面章节的用法：ch04、ch05 生成文本时只算输出、不训练，用 `no_grad()` 不记录计算图，省内存、算得快。附录 A 第 42 个格子就是这个用法。
+
 ### 注意事项
 
 - `loss.backward()` 只运行一次。重复运行会把梯度累加起来，数值就错了。出错就从创建参数的格子重新开始。
-- 更新参数要放在 `with torch.no_grad():` 里，因为这一步本身不需要被记录、不需要算梯度。
+- 更新参数要放在 `with torch.no_grad():` 里，因为这一步是手动调参数，不应该被记进计算图。
