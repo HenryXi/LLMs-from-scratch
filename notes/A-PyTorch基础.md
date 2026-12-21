@@ -195,6 +195,52 @@ with torch.no_grad():        # 更新参数这一步不需要算梯度
 - **`.item()` 只能用在只有 1 个数的 tensor 上。** 我试过 `torch.tensor([1.0, 2.0, 3.0]).item()`，报错 `a Tensor with 3 elements cannot be converted to Scalar`，因为 PyTorch 不知道要取哪一个。
 - 参数多的时候（比如 `nn.Linear(50, 30)` 的权重），梯度也是同样形状的一大块，要看 `.shape`，不能用 `.item()`。
 
+### `w` 和 `w.grad` 是两样东西
+
+我一开始以为 `loss.backward()` 之后 w 变成了梯度，这是错的。
+
+| 写法 | 存的是什么 | 谁会改它 |
+|---|---|---|
+| `w`（取值用 `w.item()`） | 位置（参数的值） | 只有 `w -= 学习率 * w.grad` |
+| `w.grad`（取值用 `w.grad.item()`） | 梯度 | `loss.backward()` 往里写，`w.grad.zero_()` 清零 |
+
+- `loss.backward()` **不改变 w 的值**，只是算出梯度存进 `w.grad`。
+- 目标 3 也不在 w 里，只写在 loss 公式 `(w - 3) ** 2` 里。w 不知道目标，只是跟着梯度走到 loss 最小的地方。
+- 梯度的含义：w 往右挪一点点，loss 变化多少。w = 5 时，w 挪到 5.01，loss 从 4 变成 4.0401，0.0401 ÷ 0.01 ≈ 4，就是梯度。
+
+### `loss` 为什么能调用 `.backward()`（用 Java 理解）
+
+- `loss = (w - 3) ** 2` 是普通赋值，右边立刻算完。`loss` 不是公式，w 变了它不会自动重算，所以循环里每轮都要重新写这一行。
+- Python 支持运算符重载，这一行实际是 `w.__sub__(3).__pow__(2)`，相当于 Java 的 `Tensor loss = w.subtract(3).pow(2);`。每一步都返回一个新的 Tensor 对象。
+- `type(loss)` 是 `torch.Tensor`。`backward()` 是 Tensor 类的方法，就像 `length()` 是 String 的方法。
+- Tensor 就是“张量”，在 PyTorch 里可以理解成多维数组。标量、向量、矩阵都属于 `torch.Tensor`。比 Java 的 `double[][]` 多两个本事：能放到 GPU 上算，能自动求梯度。
+
+### 计算图：`grad_fn` 记下每个 Tensor 的来历
+
+设置了 `requires_grad=True` 后，每个算出来的 Tensor 都会用 `grad_fn` 记下“我是由哪个运算、从哪些对象算出来的”：
+
+| 对象 | 值 | `grad_fn` |
+|---|---|---|
+| `w` | 5 | `None`，直接创建的 |
+| `d = w - 3` | 2 | `SubBackward0`，减法 |
+| `loss = d ** 2` | 4 | `PowBackward0`，乘方 |
+
+- `print(d.grad_fn)` 只打印对象名和地址，像 Java 没重写 `toString()`。引用藏在 `next_functions` 字段里：
+  ```
+  loss.grad_fn  →  d.grad_fn  →  AccumulateGrad  →  w
+  ```
+  `d.grad_fn.next_functions[0][0].variable is w` 打印 `True`，存的就是 w 对象本身（Python 的 `is` 相当于 Java 用 `==` 比较引用）。减法的另一个输入 3 是普通数字，对应 `None`。
+- `AccumulateGrad` 负责把梯度 **加** 到 `w.grad` 上，所以多次 `backward()` 会累加，每轮要 `w.grad.zero_()`。
+- `next_functions` 平时用不到，只是用来亲眼看到计算图确实存在。
+
+对照实验：`x = torch.tensor([5.0])` 没有 `requires_grad=True`，`(x - 3) ** 2` 的结果没有 `grad_fn`。调用 `.backward()` 报错：
+
+```
+RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+```
+
+看报错的方法：Traceback 相当于 Java 的异常堆栈。先看最后一行的错误信息，再看 `--->` 指向自己代码的那一行，PyTorch 内部的部分一般不用看。
+
 ### 注意事项
 
 - `loss.backward()` 只运行一次。重复运行会把梯度累加起来，数值就错了。出错就从创建参数的格子重新开始。
