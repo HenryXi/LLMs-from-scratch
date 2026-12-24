@@ -7,8 +7,8 @@
 
 ## 当前进度（下次从这里继续）
 
-- **正在学**：附录 A，A.5 用 `nn.Module` 搭神经网络
-- **下一步**：运行并观察 A.5 中以 `torch.softmax(model(X), dim=1)` 开头的代码，验证 3 个概率加起来约等于 1；然后进入 A.6，学习 `Dataset` 和 `DataLoader`
+- **正在学**：附录 A，A.6 高效组织训练数据
+- **下一步**：看 notebook 中标题为 `A.6 Setting up efficient data loaders` 的部分，先理解 `Dataset`，再学习 `DataLoader` 如何按 batch 提供数据
 - **已掌握**：A.2 tensor、点积、矩阵乘法和形状规则 `[m, n] @ [n, p] → [m, p]`；A.3、A.4 自动求导和梯度下降（参数往梯度反方向走，loss 变小），计算图和 `grad_fn`，`w` 与 `w.grad` 的区别，`with torch.no_grad():` 暂停记录计算图；`nn.Linear` 参数数 = 输入数 × 节点数 + 节点数，三层网络参数总数为 2213；ReLU 逐元素把负数变为 0、非负数保持不变且不改变形状，非线性层让多层网络不再只是一个线性变换；`NeuralNetwork(50, 3)` 接收形状 `[1, 50]` 的一条样本，经过 `forward` 和三层 Linear 后输出形状 `[1, 3]` 的 logits
 
 ### 学习日志
@@ -24,6 +24,7 @@
 | 2026-12-23 | 算出三层网络参数分别为 1530、620、63，总计 2213；理解 ReLU 的逐元素规则和加入非线性层的直觉 |
 | 2026-12-23 | 理解 `NeuralNetwork(50, 3)` 的输入输出含义，以及 `forward` 规定输入经过网络的路线；区分输入特征、模型参数和 logits |
 | 2026-12-24 | 理解 A.5 先用随机输入做前向计算，再用 softmax 把 logits 转成总和为 1 的概率；注意此时还没有训练模型 |
+| 2026-12-24 | 完成 A.5：理解多层网络构建、前向计算、logits 与 softmax 概率；下一步进入 A.6 学习 Dataset 和 DataLoader |
 
 ## 学习目标
 
@@ -46,7 +47,7 @@
 
 | 顺序 | Notebook | 重点 | 投入 | 进度 |
 |---|---|---|---|---|
-| 0 | `appendix-A/01_main-chapter-code/code-part1.ipynb` | PyTorch 基础：tensor 形状、矩阵乘法 `@`、`nn.Module`、`nn.Linear`（基础不牢再看） | 1 天 | 进行中 |
+| 0 | `appendix-A/01_main-chapter-code/code-part1.ipynb` | PyTorch 基础：tensor 形状、矩阵乘法 `@`、`nn.Module`、`nn.Linear`（基础不牢再看） | 1 天 | A.5 已完成，A.6 进行中 |
 | 1 | `ch02/01_main-chapter-code/ch02.ipynb` | BPE 分词、滑动窗口造训练样本、token embedding + 位置 embedding | 快速过 | [ ] |
 | 2 | `ch03/01_main-chapter-code/ch03.ipynb` | **核心**：从简化注意力一步步加到多头注意力 | 最多 | [ ] |
 | 3 | `ch04/01_main-chapter-code/ch04.ipynb` | LayerNorm、GELU、残差连接、Transformer block，拼成完整 GPT 并生成文本 | 多 | [ ] |
