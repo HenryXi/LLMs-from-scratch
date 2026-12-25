@@ -369,7 +369,13 @@ A.5 主要是在演示模型如何工作，还没有真正训练模型：
 
 当前输入形状是 `[1, 3]`，所以 `dim=1` 表示沿着每条样本的 3 个输出计算 softmax。经过 softmax 后形状仍是 `[1, 3]`，只是数值的含义从原始分数变成了概率。
 
-## A.6 用 Dataset 和 DataLoader 组织数据（进行中）
+## A.6 用 Dataset 和 DataLoader 组织数据（已完成）
+
+### Dataset 保存样本，DataLoader 负责按批取出
+
+本节的 `ToyDataset` 把特征 `X` 和标签 `y` 配成一个数据集：`__len__()` 返回样本数，`__getitem__(index)` 按索引返回这一条样本的特征和标签。比如 `train_ds[0]` 取出第 0 条特征及其对应标签。
+
+`DataLoader(dataset=train_ds, ...)` 根据数据集自动取样、组成 batch；训练循环从它逐批拿到 `(x, y)`。因此只需在构造 DataLoader 时设置 `batch_size`，迭代时就会得到对应大小的 batch，不需要手工切片。
 
 ### `batch_size` 是每批最多多少条
 

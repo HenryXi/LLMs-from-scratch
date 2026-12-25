@@ -7,8 +7,8 @@
 
 ## 当前进度（下次从这里继续）
 
-- **正在学**：附录 A，A.6 高效组织训练数据
-- **下一步**：看 notebook 中标题为 `A.6 Setting up efficient data loaders` 的部分，先理解 `Dataset`，再学习 `DataLoader` 如何按 batch 提供数据
+- **正在学**：附录 A，A.7 典型训练循环
+- **下一步**：从 notebook 标题 `A.7 A typical training loop` 开始，逐步理解 epoch、每批的前向计算、loss、梯度清零、反向传播和优化器更新
 - **已掌握**：A.2 tensor、点积、矩阵乘法和形状规则 `[m, n] @ [n, p] → [m, p]`；A.3、A.4 自动求导和梯度下降（参数往梯度反方向走，loss 变小），计算图和 `grad_fn`，`w` 与 `w.grad` 的区别，`with torch.no_grad():` 暂停记录计算图；`nn.Linear` 参数数 = 输入数 × 节点数 + 节点数，三层网络参数总数为 2213；ReLU 逐元素把负数变为 0、非负数保持不变且不改变形状，非线性层让多层网络不再只是一个线性变换；`NeuralNetwork(50, 3)` 接收形状 `[1, 50]` 的一条样本，经过 `forward` 和三层 Linear 后输出形状 `[1, 3]` 的 logits
 
 ### 学习日志
@@ -26,6 +26,7 @@
 | 2026-12-24 | 理解 A.5 先用随机输入做前向计算，再用 softmax 把 logits 转成总和为 1 的概率；注意此时还没有训练模型 |
 | 2026-12-24 | 完成 A.5：理解多层网络构建、前向计算、logits 与 softmax 概率；下一步进入 A.6 学习 Dataset 和 DataLoader |
 | 2026-12-25 | 开始 A.6：弄清 `batch_size` 表示每批最多样本数；7 条样本、每批 3 条且不丢尾批会分成 3、3、1 共 3 批；`shuffle` 只改变顺序 |
+| 2026-12-25 | 完成 A.6：理解 Dataset 按索引提供特征和标签，DataLoader 自动组成 batch；进入 A.7 学习典型训练循环 |
 
 ## 学习目标
 
@@ -48,7 +49,7 @@
 
 | 顺序 | Notebook | 重点 | 投入 | 进度 |
 |---|---|---|---|---|
-| 0 | `appendix-A/01_main-chapter-code/code-part1.ipynb` | PyTorch 基础：tensor 形状、矩阵乘法 `@`、`nn.Module`、`nn.Linear`（基础不牢再看） | 1 天 | A.5 已完成，A.6 进行中 |
+| 0 | `appendix-A/01_main-chapter-code/code-part1.ipynb` | PyTorch 基础：tensor 形状、矩阵乘法 `@`、`nn.Module`、`nn.Linear`（基础不牢再看） | 1 天 | A.5、A.6 已完成；A.7 进行中 |
 | 1 | `ch02/01_main-chapter-code/ch02.ipynb` | BPE 分词、滑动窗口造训练样本、token embedding + 位置 embedding | 快速过 | [ ] |
 | 2 | `ch03/01_main-chapter-code/ch03.ipynb` | **核心**：从简化注意力一步步加到多头注意力 | 最多 | [ ] |
 | 3 | `ch04/01_main-chapter-code/ch04.ipynb` | LayerNorm、GELU、残差连接、Transformer block，拼成完整 GPT 并生成文本 | 多 | [ ] |
